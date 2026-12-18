@@ -1,0 +1,12 @@
+import { body, param } from 'express-validator';
+
+/** Validates a conversation route identifier. */
+export const conversationIdValidators = [
+  param('conversationId').isMongoId().withMessage('Invalid conversation id'),
+];
+
+/** Validates a trimmed message and the optional conversation it continues. */
+export const sendMessageValidators = [
+  body('content').trim().isLength({ min: 1, max: 4000 }).withMessage('Message must be 1–4000 characters'),
+  body('conversationId').optional().isMongoId().withMessage('Invalid conversation id'),
+];

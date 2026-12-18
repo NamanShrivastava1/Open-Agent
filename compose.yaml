@@ -1,0 +1,27 @@
+# Three-file layout: shared services only; keep environment-specific settings in compose.override.yaml or compose.prod.yaml.
+services:
+  mongo:
+    image: mongo:8
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+  server:
+    build: ./server
+    env_file: ./server/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/chat
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  client:
+    build: ./client
+    depends_on:
+      - server
+
+volumes:
+  mongo-data:
