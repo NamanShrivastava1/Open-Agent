@@ -144,7 +144,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-dvh min-h-[480px] bg-background">
+    <div className="flex h-dvh min-h-120 bg-background">
       <ChatSidebar
         chats={chats}
         chatId={chatId}

@@ -105,7 +105,7 @@ function CopyButton({ text }: { text: string }) {
       onClick={() => void copy()}
       className="-ml-2.5 mt-2 size-9"
     >
-      <Icon name={copied ? 'check' : 'copy'} className="size-[18px]" />
+      <Icon name={copied ? 'check' : 'copy'} className="size-4.5" />
     </IconButton>
   );
 }
