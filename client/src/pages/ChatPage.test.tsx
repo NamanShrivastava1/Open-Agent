@@ -16,16 +16,19 @@ afterEach(() => {
 
 it('scrolls to loaded messages without treating the scroll promise as effect cleanup', async () => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
-  vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-    if (url === '/api/conversation') return Response.json({ success: true, data: { conversations: [] } });
-    if (url === '/api/conversation/chat-1/messages') {
-      return Response.json({
-        success: true,
-        data: { messages: [{ id: 'message-1', role: 'assistant', content: 'Loaded message' }] },
-      });
-    }
-    throw new Error(`Unexpected request: ${url}`);
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string) => {
+      if (url === '/api/conversation') return Response.json({ success: true, data: { conversations: [] } });
+      if (url === '/api/conversation/chat-1/messages') {
+        return Response.json({
+          success: true,
+          data: { messages: [{ id: 'message-1', role: 'assistant', content: 'Loaded message' }] },
+        });
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    }),
+  );
   const scrollIntoView = vi.fn().mockResolvedValue(undefined);
   const original = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
   Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scrollIntoView });
@@ -52,7 +55,10 @@ it('scrolls to loaded messages without treating the scroll promise as effect cle
 });
 
 describe('chat workspace', () => {
-  const chats = [{ id: 'chat-1', title: 'Trip to Kyoto' }, { id: 'chat-2', title: 'Team time zones' }];
+  const chats = [
+    { id: 'chat-1', title: 'Trip to Kyoto' },
+    { id: 'chat-2', title: 'Team time zones' },
+  ];
 
   function renderChat(path: string) {
     return render(
@@ -69,16 +75,22 @@ describe('chat workspace', () => {
 
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      if (url === '/api/conversation') return Response.json({ success: true, data: { conversations: chats } });
-      if (url === '/api/conversation/chat-1/messages') {
-        return Response.json({
-          success: true,
-          data: { messages: [{ id: 'message-1', role: 'assistant', content: 'Kyoto is mild this weekend.' }] },
-        });
-      }
-      throw new Error(`Unexpected request: ${url}`);
-    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url === '/api/conversation')
+          return Response.json({ success: true, data: { conversations: chats } });
+        if (url === '/api/conversation/chat-1/messages') {
+          return Response.json({
+            success: true,
+            data: {
+              messages: [{ id: 'message-1', role: 'assistant', content: 'Kyoto is mild this weekend.' }],
+            },
+          });
+        }
+        throw new Error(`Unexpected request: ${url}`);
+      }),
+    );
     Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() });
   });
 
@@ -112,44 +124,56 @@ describe('chat workspace', () => {
   function stubConversation(stream: string) {
     const requests: string[] = [];
     const sent: unknown[] = [];
-    vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-      requests.push(`${init?.method ?? 'GET'} ${url}`);
-      if (url === '/api/conversation' && init?.method === 'POST') {
-        sent.push(JSON.parse(String(init.body)));
-        return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
-      }
-      if (url === '/api/conversation') return Response.json({ success: true, data: { conversations: chats } });
-      if (url === '/api/conversation/chat-1/messages') {
-        return Response.json({
-          success: true,
-          data: { messages: [{ id: 'message-1', role: 'assistant', content: 'Kyoto is mild this weekend.' }] },
-        });
-      }
-      throw new Error(`Unexpected request: ${url}`);
-    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        requests.push(`${init?.method ?? 'GET'} ${url}`);
+        if (url === '/api/conversation' && init?.method === 'POST') {
+          sent.push(JSON.parse(String(init.body)));
+          return new Response(stream, { headers: { 'Content-Type': 'text/event-stream' } });
+        }
+        if (url === '/api/conversation')
+          return Response.json({ success: true, data: { conversations: chats } });
+        if (url === '/api/conversation/chat-1/messages') {
+          return Response.json({
+            success: true,
+            data: {
+              messages: [{ id: 'message-1', role: 'assistant', content: 'Kyoto is mild this weekend.' }],
+            },
+          });
+        }
+        throw new Error(`Unexpected request: ${url}`);
+      }),
+    );
     return { requests, sent };
   }
 
   it('starts a conversation with the first message and shows its AI-generated title', async () => {
     const { requests, sent } = stubConversation(
-      'event: conversation\ndata: {"conversationId":"chat-new","title":"New chat"}\n\n'
-      + 'event: done\ndata: {"messageId":"reply-1","text":"Hello back","toolsUsed":[]}\n\n'
-      + 'event: title\ndata: {"conversationId":"chat-new","title":"Friendly Greeting"}\n\n',
+      'event: conversation\ndata: {"conversationId":"chat-new","title":"New chat"}\n\n' +
+        'event: done\ndata: {"messageId":"reply-1","text":"Hello back","toolsUsed":[]}\n\n' +
+        'event: title\ndata: {"conversationId":"chat-new","title":"Friendly Greeting"}\n\n',
     );
     const user = userEvent.setup();
     renderChat('/chats');
     await user.type(screen.getByRole('textbox', { name: 'Message' }), 'Hello{Enter}');
 
-    expect(await screen.findByRole('link', { name: 'Friendly Greeting' })).toHaveAttribute('href', '/chats/chat-new');
-    expect(screen.getAllByRole('article').map((message) => message.textContent)).toEqual(['Hello', 'Hello back']);
+    expect(await screen.findByRole('link', { name: 'Friendly Greeting' })).toHaveAttribute(
+      'href',
+      '/chats/chat-new',
+    );
+    expect(screen.getAllByRole('article').map((message) => message.textContent)).toEqual([
+      'Hello',
+      'Hello back',
+    ]);
     expect(sent).toEqual([{ content: 'Hello' }]);
     expect(requests).not.toContain('GET /api/conversation/chat-new/messages');
   });
 
   it('continues the open conversation by sending its id', async () => {
     const { sent } = stubConversation(
-      'event: conversation\ndata: {"conversationId":"chat-1","title":"Trip to Kyoto"}\n\n'
-      + 'event: done\ndata: {"messageId":"reply-2","text":"Pack a light jacket.","toolsUsed":[]}\n\n',
+      'event: conversation\ndata: {"conversationId":"chat-1","title":"Trip to Kyoto"}\n\n' +
+        'event: done\ndata: {"messageId":"reply-2","text":"Pack a light jacket.","toolsUsed":[]}\n\n',
     );
     const user = userEvent.setup();
     renderChat('/chats/chat-1');

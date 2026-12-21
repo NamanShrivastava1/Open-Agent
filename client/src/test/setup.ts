@@ -11,7 +11,9 @@ Object.defineProperty(window, 'localStorage', {
     removeItem: (key: string) => values.delete(key),
     clear: () => values.clear(),
     key: (index: number) => [...values.keys()][index] ?? null,
-    get length() { return values.size; },
+    get length() {
+      return values.size;
+    },
   } satisfies Storage,
 });
 

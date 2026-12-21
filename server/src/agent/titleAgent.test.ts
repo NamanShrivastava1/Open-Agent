@@ -9,7 +9,9 @@ function titleFrom(reply: string) {
 
 describe('generateTitle', () => {
   it('keeps one clean line without a label, quotes, or ending punctuation', async () => {
-    await expect(titleFrom('\n**Title: "Kyoto  Trip Plan."**\nHere is why...')).resolves.toBe('Kyoto Trip Plan');
+    await expect(titleFrom('\n**Title: "Kyoto  Trip Plan."**\nHere is why...')).resolves.toBe(
+      'Kyoto Trip Plan',
+    );
   });
 
   it('caps the title at 80 characters', async () => {

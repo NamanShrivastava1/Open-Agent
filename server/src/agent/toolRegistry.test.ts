@@ -19,7 +19,9 @@ describe('tool registry', () => {
   });
 
   it('rejects invalid names, short descriptions, and duplicates', () => {
-    expect(() => validateTools([fakeTool('BadName', 'A sufficiently long description')])).toThrow(/snake_case/);
+    expect(() => validateTools([fakeTool('BadName', 'A sufficiently long description')])).toThrow(
+      /snake_case/,
+    );
     expect(() => validateTools([fakeTool('valid_name', 'short')])).toThrow(/at least 20/);
     const duplicate = fakeTool('same_name', 'A sufficiently long description');
     expect(() => validateTools([duplicate, duplicate])).toThrow(/Duplicate/);

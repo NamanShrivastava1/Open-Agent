@@ -30,12 +30,17 @@ describe('Google sign-in', () => {
 
   it.each(['login', 'register'] as const)('starts the same server OAuth flow from %s', (mode) => {
     renderAuth(mode);
-    expect(screen.getByRole('link', { name: 'Continue with Google' })).toHaveAttribute('href', '/api/auth/google');
+    expect(screen.getByRole('link', { name: 'Continue with Google' })).toHaveAttribute(
+      'href',
+      '/api/auth/google',
+    );
   });
 
   it('explains an account conflict and leaves password sign-in available', () => {
     renderAuth('login', '?google=conflict');
-    expect(screen.getByRole('alert')).toHaveTextContent('This email is already linked to a different Google account.');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'This email is already linked to a different Google account.',
+    );
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
   });
 });

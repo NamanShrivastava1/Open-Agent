@@ -41,8 +41,7 @@ export async function* streamAgentReply(
     }
 
     if (message instanceof AIMessageChunk || message instanceof AIMessage) {
-      const calls =
-        (message instanceof AIMessageChunk ? message.tool_call_chunks : message.tool_calls) ?? [];
+      const calls = (message instanceof AIMessageChunk ? message.tool_call_chunks : message.tool_calls) ?? [];
       const hasToolCall = calls.some((call) => Boolean(call.name));
       for (const [index, call] of calls.entries()) {
         if (!call.name) continue;

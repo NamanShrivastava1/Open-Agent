@@ -15,13 +15,21 @@ describe('theme preference', () => {
 
   it('defaults to the system preference', () => {
     setSystemTheme(true);
-    render(<ThemeProvider><ThemeToggle /></ThemeProvider>);
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
     expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('saves the toggled preference', () => {
     setSystemTheme(false);
-    render(<ThemeProvider><ThemeToggle /></ThemeProvider>);
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Switch to dark theme' }));
     expect(document.documentElement.dataset.theme).toBe('dark');
     expect(window.localStorage.getItem('theme')).toBe('dark');
@@ -30,7 +38,11 @@ describe('theme preference', () => {
   it('prefers a saved choice over the system preference', () => {
     window.localStorage.setItem('theme', 'light');
     setSystemTheme(true);
-    render(<ThemeProvider><ThemeToggle /></ThemeProvider>);
+    render(
+      <ThemeProvider>
+        <ThemeToggle />
+      </ThemeProvider>,
+    );
     expect(document.documentElement.dataset.theme).toBe('light');
   });
 });

@@ -5,7 +5,9 @@ import { streamAgentReply } from './streamAgentReply.js';
 import { ScriptedModel } from '../test/scriptedModel.js';
 
 async function collect(
-  generator: AsyncGenerator<Awaited<ReturnType<typeof streamAgentReply>> extends AsyncGenerator<infer T> ? T : never>,
+  generator: AsyncGenerator<
+    Awaited<ReturnType<typeof streamAgentReply>> extends AsyncGenerator<infer T> ? T : never
+  >,
 ) {
   const events = [];
   for await (const event of generator) events.push(event);
@@ -38,7 +40,9 @@ describe('streamAgentReply', () => {
         new AIMessage('The result is 449.82.'),
       ]),
     );
-    const events = await collect(streamAgentReply(agent, [{ role: 'user', content: 'Calculate 18% of 2499' }]));
+    const events = await collect(
+      streamAgentReply(agent, [{ role: 'user', content: 'Calculate 18% of 2499' }]),
+    );
 
     expect(events).toContainEqual({ type: 'tool', name: 'calculator', status: 'started' });
     expect(events).toContainEqual({ type: 'tool', name: 'calculator', status: 'finished' });

@@ -1,16 +1,16 @@
 export type ApiEnvelope<T> =
   | { success: true; message: string; data: T }
-  | { success: false; message: string; error: { code: string; details: { field?: string; message: string }[] } };
+  | {
+      success: false;
+      message: string;
+      error: { code: string; details: { field?: string; message: string }[] };
+    };
 
 export class ApiError extends Error {
   readonly status: number;
   readonly errors: { field?: string; message: string }[];
 
-  constructor(
-    message: string,
-    status: number,
-    errors: { field?: string; message: string }[] = [],
-  ) {
+  constructor(message: string, status: number, errors: { field?: string; message: string }[] = []) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -35,12 +35,14 @@ async function refreshAccessToken(): Promise<string | null> {
     refreshRequest = fetch('/api/auth/refresh', { method: 'POST', credentials: 'include' })
       .then(async (response) => {
         if (!response.ok) return null;
-        const result = await response.json() as ApiEnvelope<{ accessToken: string }>;
+        const result = (await response.json()) as ApiEnvelope<{ accessToken: string }>;
         if (!result.success) return null;
         accessToken = result.data.accessToken;
         return result.data.accessToken;
       })
-      .finally(() => { refreshRequest = null; });
+      .finally(() => {
+        refreshRequest = null;
+      });
   }
   return refreshRequest;
 }
@@ -71,7 +73,7 @@ export async function request<T>(path: string, init: RequestInit = {}, retry = t
     accessToken = null;
     onUnauthorized();
   }
-  const payload = await response.json() as ApiEnvelope<T>;
+  const payload = (await response.json()) as ApiEnvelope<T>;
   if (!response.ok || !payload.success) {
     if (!payload.success) throw new ApiError(payload.message, response.status, payload.error.details);
     throw new ApiError(response.statusText || 'Request failed', response.status);
@@ -102,7 +104,7 @@ export async function requestStream(path: string, init: RequestInit): Promise<Re
       onUnauthorized();
     }
     if (!retried.ok) {
-      const payload = await retried.json() as ApiEnvelope<unknown>;
+      const payload = (await retried.json()) as ApiEnvelope<unknown>;
       if (!payload.success) throw new ApiError(payload.message, retried.status, payload.error.details);
       throw new ApiError(retried.statusText || 'Request failed', retried.status);
     }
@@ -113,7 +115,7 @@ export async function requestStream(path: string, init: RequestInit): Promise<Re
     onUnauthorized();
   }
   if (!response.ok) {
-    const payload = await response.json() as ApiEnvelope<unknown>;
+    const payload = (await response.json()) as ApiEnvelope<unknown>;
     if (!payload.success) throw new ApiError(payload.message, response.status, payload.error.details);
     throw new ApiError(response.statusText || 'Request failed', response.status);
   }

@@ -8,7 +8,10 @@ function toolLabel(name: string) {
 export function StatusChip({ children, active = false }: { children: ReactNode; active?: boolean }) {
   return (
     <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-medium text-accent">
-      <span aria-hidden="true" className={`size-1.5 rounded-full bg-accent ${active ? 'motion-safe:animate-pulse' : ''}`} />
+      <span
+        aria-hidden="true"
+        className={`size-1.5 rounded-full bg-accent ${active ? 'motion-safe:animate-pulse' : ''}`}
+      />
       {children}
     </span>
   );

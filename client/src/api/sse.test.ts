@@ -8,7 +8,9 @@ describe('readSseStream', () => {
       start(controller) {
         controller.enqueue(encoder.encode(': ping\r\n\r\n'));
         controller.enqueue(encoder.encode('data: {"type":"token","text":"Hello"}\r'));
-        controller.enqueue(encoder.encode('\n\r\ndata: {"type":"done","messageId":"m1","text":"Hello","toolsUsed":[]}'));
+        controller.enqueue(
+          encoder.encode('\n\r\ndata: {"type":"done","messageId":"m1","text":"Hello","toolsUsed":[]}'),
+        );
         controller.close();
       },
     });
@@ -23,9 +25,9 @@ describe('readSseStream', () => {
 
   it('reads the event name from named server events', async () => {
     const stream = new Response(
-      'event: tool\ndata: {"name":"calculator","status":"started"}\n\n'
-      + 'event: token\ndata: {"text":"4"}\n\n'
-      + 'event: done\ndata: {"messageId":"m1","text":"4","toolsUsed":["calculator"]}\n\n',
+      'event: tool\ndata: {"name":"calculator","status":"started"}\n\n' +
+        'event: token\ndata: {"text":"4"}\n\n' +
+        'event: done\ndata: {"messageId":"m1","text":"4","toolsUsed":["calculator"]}\n\n',
     ).body!;
 
     const events = [];

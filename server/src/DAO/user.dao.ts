@@ -47,7 +47,9 @@ export class UserDAO {
       { email, googleId: { $exists: false } },
       { $set: { googleId } },
       { new: true },
-    ).select('+googleId').exec() as Promise<User | null>;
+    )
+      .select('+googleId')
+      .exec() as Promise<User | null>;
   }
 
   /** Replaces the persisted refresh-token hash. */

@@ -9,7 +9,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const saved = window.localStorage.getItem('theme');
     return saved === 'light' || saved === 'dark'
       ? saved
-      : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      : window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
   });
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -18,7 +20,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const value = useMemo(
     () => ({
       theme,
-      toggleTheme: () => setTheme((current) => current === 'dark' ? 'light' : 'dark'),
+      toggleTheme: () => setTheme((current) => (current === 'dark' ? 'light' : 'dark')),
     }),
     [theme],
   );

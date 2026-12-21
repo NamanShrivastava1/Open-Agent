@@ -21,11 +21,13 @@ function lazy<T>(create: () => T): () => T {
 }
 
 /** Builds the Express application without opening a database connection or listening. */
-export function createApp(deps: {
-  buildAgent?: typeof buildAgent;
-  buildTitleAgent?: typeof buildTitleAgent;
-  authController?: AuthController;
-} = {}) {
+export function createApp(
+  deps: {
+    buildAgent?: typeof buildAgent;
+    buildTitleAgent?: typeof buildTitleAgent;
+    authController?: AuthController;
+  } = {},
+) {
   const app = express();
   const getAgent = lazy(() => (deps.buildAgent ?? buildAgent)());
   const getTitleAgent = lazy(() => (deps.buildTitleAgent ?? buildTitleAgent)());
@@ -34,9 +36,11 @@ export function createApp(deps: {
   app.use(cookieParser());
   if (config.nodeEnv !== 'test') {
     // The OAuth callback query contains a one-time authorization code.
-    app.use(morgan(config.nodeEnv === 'development' ? 'dev' : 'combined', {
-      skip: (req) => /^\/api\/auth\/google\/callback\/?$/i.test(req.path),
-    }));
+    app.use(
+      morgan(config.nodeEnv === 'development' ? 'dev' : 'combined', {
+        skip: (req) => /^\/api\/auth\/google\/callback\/?$/i.test(req.path),
+      }),
+    );
   }
   app.use('/api/auth', createAuthRouter(deps.authController ?? defaultAuthController));
   app.use('/api/conversation', createChatRouter(new ChatController(getAgent, getTitleAgent)));

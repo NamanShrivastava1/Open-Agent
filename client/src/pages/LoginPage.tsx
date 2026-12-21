@@ -1,2 +1,4 @@
 import { AuthPage } from './AuthPage.tsx';
-export function LoginPage() { return <AuthPage mode="login" />; }
+export function LoginPage() {
+  return <AuthPage mode="login" />;
+}
